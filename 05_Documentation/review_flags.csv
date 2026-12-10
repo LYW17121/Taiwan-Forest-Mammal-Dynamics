@@ -1,0 +1,37 @@
+﻿source_or_path,flag
+01_Manuscripts/Altitudinal_variation_in_long_term_camera_trap_RAI/Validation/SC_repair_TypeIII_from_saved_models.R,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Altitudinal_variation_in_long_term_camera_trap_RAI/Validation/SC_validate_models_20261121_FIXED.R,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Altitudinal_variation_in_long_term_camera_trap_RAI/Versions/Original_Analysis_v3/01_build_animal_monthly_long_from_raw_xlsx.R,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Altitudinal_variation_in_long_term_camera_trap_RAI/Versions/Original_Analysis_v3/02_build_annual_RAI_station_year_v3.R,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Altitudinal_variation_in_long_term_camera_trap_RAI/Versions/Original_Analysis_v3/03_model_annual_RAI_trends_v3.R,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Altitudinal_variation_in_long_term_camera_trap_RAI/Versions/Original_Analysis_v3/04_make_mancript_figures_v3.R,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Altitudinal_variation_in_long_term_camera_trap_RAI/Versions/Original_Analysis_v3/build_animal_monthly_long_from_raw_xlsx.R,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Altitudinal_variation_in_long_term_camera_trap_RAI/Versions/Original_Analysis_v4_figures/04_make_mancript_figures_v4.R,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Forest_phenological_environments_and_mammal_activity/Current/GEE/MOD13Q1_Joint_test_EVI_CSV_v4_1_QA_SummaryQA_le1_noGeometry.txt,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Forest_phenological_environments_and_mammal_activity/Current/R/CTS_EVI_v4_2_calculate_IRG_metric_names_READY.R,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Forest_phenological_environments_and_mammal_activity/Current/R/Resource_Animal_Analysis_v2_READY.R,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Forest_phenological_environments_and_mammal_activity/Versions/Exploratory_20261122/ch2_elevation_phenophase.py,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Forest_phenological_environments_and_mammal_activity/Versions/Exploratory_20261122/ch2_resource_pulse_experiment.py,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Forest_phenological_environments_and_mammal_activity/Versions/Legacy_EVI_and_resource_analysis/CTS_EVI_v4_1_calculate_IRG_v1.R,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Forest_phenological_environments_and_mammal_activity/Versions/Legacy_EVI_and_resource_analysis/CTS_EVI_v4_1_calculate_IRG_v2_metric_names.R,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Forest_phenological_environments_and_mammal_activity/Versions/Legacy_EVI_and_resource_analysis/minimum_targets_resource_animal_analysis.R,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Forest_phenological_environments_and_mammal_activity/Versions/Legacy_EVI_and_resource_analysis/resource_animal_analysis_v1.R,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Herbivore_vegetation_system_dynamics/Current/RouteA_literature_20261122/routeA_full25_literature_model.py,local path or private GEE asset reference; inspect before sharing
+01_Manuscripts/Herbivore_vegetation_system_dynamics/Current/RouteA_literature_20261122/run_literature_ablation.py,local path or private GEE asset reference; inspect before sharing
+03_Ongoing_Research/Potential_Forest_Types/Vegetation_overlay_20261122/ch2_20261122_vegetation_models.py,local path or private GEE asset reference; inspect before sharing
+03_Ongoing_Research/Potential_Forest_Types/Vegetation_overlay_20261122/make_presentation_plot.py,local path or private GEE asset reference; inspect before sharing
+03_Ongoing_Research/PsnNet_Analysis/GEE/CTS_MOD17A2HGF061_PsnNet_GPP_monthly_2015_2024_500m_v1.js,local path or private GEE asset reference; inspect before sharing
+03_Ongoing_Research/Resource_Interannual_Analysis/Resource_Animal_Interannual_Analysis_v1_READY.R,local path or private GEE asset reference; inspect before sharing
+04_Research_Archive/Exploratory_Analyses/Activity_intensity/low-elevation absolute intensity 3.1.R,local path or private GEE asset reference; inspect before sharing
+04_Research_Archive/Exploratory_Analyses/Activity_intensity/low-elevation absolute intensity 3.1__ed440af2.R,local path or private GEE asset reference; inspect before sharing
+04_Research_Archive/Exploratory_Analyses/Activity_intensity/low_elevation_intensity_v3_1_effort_variant.R,local path or private GEE asset reference; inspect before sharing
+04_Research_Archive/Exploratory_Analyses/Occupancy_COG_entropy/Occ  Naive occupancy (site-use) trend by E1–E5.R,local path or private GEE asset reference; inspect before sharing
+04_Research_Archive/Exploratory_Analyses/Occupancy_COG_entropy/P1 v 4Multi-species camera-trap summaries + trend + COG + entropy.R,local path or private GEE asset reference; inspect before sharing
+04_Research_Archive/Exploratory_Analyses/Peak_synchrony/TS1_wrap_deltaDOY_and_replot_v0.R,local path or private GEE asset reference; inspect before sharing
+04_Research_Archive/Exploratory_Analyses/Phenology_diagnostics/Climate index and EVI analysis.Rmd,local path or private GEE asset reference; inspect before sharing
+04_Research_Archive/Exploratory_Analyses/Phenology_diagnostics/IRG annual metrics from IRG_LIST_DS_2015-2024.R,local path or private GEE asset reference; inspect before sharing
+04_Research_Archive/Exploratory_Analyses/Phenology_diagnostics/IRG_seasonality_altitude_analysis.R,local path or private GEE asset reference; inspect before sharing
+04_Research_Archive/Exploratory_Analyses/Spatial_and_effort_review/TOTAL effort from AllSpeciesOI2015-2024DBSCAN.R,local path or private GEE asset reference; inspect before sharing
+04_Research_Archive/Exploratory_Analyses/Unclassified/RAI_DATASORTING_JOKER.Rmd,local path or private GEE asset reference; inspect before sharing
+04_Research_Archive/Superseded_Workflows/Early_IRG/IRG_test.Rmd,local path or private GEE asset reference; inspect before sharing
+04_Research_Archive/Superseded_Workflows/Early_IRG/getting-started-with-irg.Rmd,local path or private GEE asset reference; inspect before sharing
