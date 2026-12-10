@@ -17,6 +17,3 @@ See `05_Documentation/script_registry.csv` for lifecycle and file-level notes, a
 No raw camera observations, tracking coordinates, spatial layers, satellite rasters, R workspaces, model data, manuscript drafts, or generated results are included intentionally. The code can still refer to restricted local inputs and private GEE assets. Do not publish or share without review of data rights, authorship, sensitive metadata, and reproducibility.
 
 The code has not been executed in this curation pass. Source READMEs describe the original package, not newly verified results.
-
-## Transfer status
-The curated snapshot is being imported in stages. The local 2026-12-10 snapshot remains the reference until the repository inventory is verified.
