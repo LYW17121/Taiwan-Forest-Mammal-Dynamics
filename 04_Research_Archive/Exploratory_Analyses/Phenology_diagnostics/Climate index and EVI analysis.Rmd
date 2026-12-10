@@ -1,0 +1,327 @@
+---
+title: "EVI and climate index analysis and plot"
+output: html_notebook
+---
+# Overview
+The EVI data from MODIS were collated, and the long-term trend of EVI was calculated by time series analysis. Finally, the annual mean of EVI was used for the linear mixed model with the annual mean of temperature and SPEI.
+# Package
+```{r}
+library(data.table)
+library(ggplot2)
+library(lubridate)# for date period
+library(broom) #LM coefficient
+library(lmerTest)#lmm
+library(ggpmisc) #add the lm formula and statistics
+library(stringr)
+library(ggnewscale)#add new fill scale
+
+path <- "G:/我的雲端硬碟/研究室計畫/GLORIA_個人處理/paper_準備/Paper_3_GLORIA_ALL_SUMMIT/submission_V0.6/"
+```
+
+# Step 1. EVI data format
+
+```{r}
+evi_n <-lapply(c("Aqua","Terra"),function(x){ fread(paste0(path,"rawdata/EVI/GLORIA_SUMMIT_",x,"_EVI_16D_2001_2024_12_31.csv"))})
+
+evi_deal <- function(evi_new){
+    evi_new[,.geo:=NULL][,`system:index`:=NULL]
+    evi_new <- melt(data=evi_new, id.vars=c("plot_id"))
+    evi_new[,date:=str_sub(variable,1,10)][,
+             date:=as.Date(date,format="%Y_%m_%d")]
+    evi_new[,var:=gsub("\\d{4}_\\d{2}_\\d{2}_","",variable)]
+    evi <- dcast(evi_new,plot_id+date~var,value.var = "value")
+    return(evi)
+}
+evi_nr <- lapply(evi_n,evi_deal)
+evi_nr <- rbindlist(evi_nr)
+
+```
+# Step 2. EVI data smoothing and the long-term trend calculating 
+
+```{r}
+colnames(evi_nr)<-c('summit','date','EVI',"NDVI",'AQ')
+evi_nr <- evi_nr[order(summit,date)][
+  ,EVI:=EVI/10000][!is.na(EVI)]
+evi_nr <- evi_nr[AQ<3]
+### data smoothing
+for (x in unique(evi_nr$summit)){    
+evi_nr[summit==x,
+       EVI.sm:=loess(EVI~as.numeric(date),data=evi_nr[summit==x],span=0.05)$fit]
+}
+evi_nr[,month:=month(date)][,year:=year(date)]
+evi_m <- evi_nr[,.(EVI=mean(EVI),EVI.sm=mean(EVI.sm)),by=.(month,year,summit)]
+evi_m <- lapply(unique(evi_m$summit),
+                function(x){
+  rd <- evi_m[summit==x]
+  rd_ts <- ts(rd[,EVI.sm],
+              frequency =12,start = c(2002,3))
+ ts_r = decompose(rd_ts, "additive")
+ rd[,trend:=ts_r$trend][
+   ,season:=ts_r$season][
+     ,random:=ts_r$random]
+ return(rd)
+})
+evi_mr <- rbindlist(evi_m)
+evi_mr[,date:=as.Date(paste(year,month,"1",sep="-"))]
+
+```
+# Step 2.1 將
+```{r}
+evi_nr[,summit:=factor(summit,levels=c("SUN","YAT","SEN",
+                                    "JNJ","DSH","TSW",
+                                    "LIN","SMZ","ZNF",
+                                    "SMN","QSS","QNS",
+                                    "HUU","MIN","JIA"))]
+evi_nr[summit %in% c("QNS","QSS","SMN"),region:="HQM"][
+  summit %in% c("LIN","SMZ","ZNF"),region:="NAH"][
+    summit %in% c("SEN","SUN","YAT"),region:="DAS"][
+      summit %in% c("TSW","JNJ","DSH"),region:="SYU"][
+        summit %in% c("JIA","MIN","HUU"),region:="SAC"]
+evi_nr[,region:=factor(region,levels=c("DAS","SYU","NAH","HQM","SAC"))]
+colnames(evi_nr)
+ggplot(evi_nr[region=="DAS"],aes(x=date,y=EVI.sm,color=summit))+
+  geom_line()+
+  facet_grid(region~.)
+
+```
+
+# Step 3. Combining the weather index and EVI trend
+```{r}
+spei <- fread(paste0(path,"/rawdata/weather_index_data_2023.csv"))
+evi_mr <- spei[evi_mr,on=.(summit,year,month,date)]
+evi_mr <- evi_mr[year>2002&year<2023]
+
+### reorder the region and summit code
+evi_mr[,summit:=factor(summit,levels=c("SUN","YAT","SEN",
+                                    "JNJ","DSH","TSW",
+                                    "LIN","SMZ","ZNF",
+                                    "SMN","QSS","QNS",
+                                    "HUU","MIN","JIA"))]
+evi_mr[summit %in% c("QNS","QSS","SMN"),region:="HQM"][
+  summit %in% c("LIN","SMZ","ZNF"),region:="NAH"][
+    summit %in% c("SEN","SUN","YAT"),region:="DAS"][
+      summit %in% c("TSW","JNJ","DSH"),region:="SYU"][
+        summit %in% c("JIA","MIN","HUU"),region:="SAC"]
+evi_mr[,region:=factor(region,levels=c("DAS","SYU","NAH","HQM","SAC"))]
+
+```
+#### 3.1 SPEI plot from 1961 and Duration of drought 
+
+```{r}
+sur_time <- fread(paste0(path,"/rawdata/Survey_data/summit_survey_time.csv"))
+sur_time[,date:=as.Date(paste(year,month,"1",sep="-"))]
+
+spei_reg <- spei[,.(spei_12=mean(spei_12)
+                   ,spei_3=mean(spei_3)
+                   ,temp=mean(temp)),
+                by=.(region,year,month,date)]
+reg_sur_t <- sur_time[duplicated(paste0(survey_time,region,year,month,date))==FALSE]
+spei_reg <- reg_sur_t[spei_reg,on=.(year,month,date,region)]
+### calculate the drought period
+spei_reg[spei_12<0,drought:=1]
+spei_reg[is.na(drought),drought:=0]
+drought <- lapply(unique(spei_reg$region),function(reg){
+            dt <- spei_reg[region==reg&!is.na(spei_12)]
+          j <- 1
+          for(i in 1:(nrow(dt))){
+            if(i %in% 1:(nrow(dt)-1)){
+              if(dt[i,drought]==1&dt[i+1,drought]==1){
+              dt[i,d_period:=j]
+              }else if(dt[i,drought]==1 & dt[i+1,drought]==0){
+                dt[i,d_period:=j]
+                j=j+1
+              }else if(dt[i,drought]==0){
+                dt[i,d_period:=0]
+              }
+            }else(dt[i,d_period:=j])
+          }
+          return(dt)
+})
+drought <- rbindlist(drought)
+d_period <- drought[drought>0,.(st_date=min(date),
+                                en_date=max(date),
+                                spei12_min=min(spei_12),
+                                spei12_avg=mean(spei_12),
+                                period=.N),
+                    by=.(region,d_period)]
+
+write.csv(d_period,paste0(path,"/result/drought_period_each_region.csv"))
+spei_reg[,survey_time:=factor(survey_time,levels=c(1,2,3))]
+ggplot(spei_reg,aes(x=date,y=spei_12,fill=spei_12))+
+    geom_col()+
+    facet_grid(region~.)+
+    scale_fill_gradient2(low = "#CAAD5F",
+                         mid = "#FFFFFF",
+                         high = "#00896C",
+                         midpoint = 0)+
+    scale_x_date(breaks="5 year",date_labels="%Y",
+                 limits =c(as.Date("1960-12-31"),
+                           as.Date("2023-01-01")))+
+    scale_color_brewer(palette="Dark2",na.translate = F)+
+    labs(x="Year",y="12-month SPEI",
+         fill='SPEI-12',color="Survey")+
+    geom_point(aes(y=2.6,color=survey_time),alpha=0.8,size=2)+
+    ylim(c(-2.6,3))+
+    theme_bw()
+ggsave(paste0(path,"/result/plot/spei_12_region_1960_2022.jpeg"),
+       height = 6,width=9,dpi=600)
+```
+
+# step 4. plot
+## 4.1 SPEI trend plot in each region
+
+```{r}
+### calculating the SPEI average of region
+reg_w <- evi_mr[,.(spei_12=mean(spei_12)
+                   ,spei_3=mean(spei_3)
+                   ,temp=mean(temp)),
+                by=.(region,year,month,date)]
+### Combining the survey time
+
+reg_sur_t <- sur_time[duplicated(paste0(survey_time,region,year,month,date))==FALSE]
+reg_w <- reg_sur_t[reg_w,on=.(year,month,date,region)]
+reg_w[,survey_time:=as.character(survey_time)]
+
+
+lapply(c(3,12),function(j){
+p <- ggplot(reg_w,aes(x=date,
+                       y=get(paste0("spei_",j)),
+                        fill=get(paste0("spei_",j))))+
+    geom_col()+
+    facet_grid(region~.)+
+    scale_fill_gradient2(low = "#CAAD5F",
+                         mid = "#FFFFFF",
+                         high = "#00896C",
+                         midpoint = 0)+
+    scale_x_date(breaks="2 year",date_labels="%Y",
+                 limits =c(as.Date("2002-12-01"),
+                           as.Date("2023-01-01")))+
+    scale_color_brewer(palette="Dark2",na.translate = F)+
+    labs(x="Year",y=paste0(j,"-month SPEI"),
+         fill=paste0('SPEI-',j),color="Survey")+
+    geom_point(aes(y=2.6,color=survey_time),alpha=0.8,size=2)+
+    ylim(c(-2.6,3))+
+    theme_bw()
+  
+  ggsave(paste0(path,"/result/plot/spei_",j,"_region.jpeg"),
+         plot=p,height = 6,width=9,dpi=600)
+})
+
+```
+
+ 
+
+#### 4.2 temperature index plot
+Annual average temperatures from 1962 to 2022 were standardized to show trends in temperature change.
+
+```{r}
+temp_y <- spei[year %in% 1962:2022,.(temp=mean(temp),
+                  max_t=max(temp),
+                  min_t=min(temp)),
+               by=.(region,year,summit)]
+temp_y[,temp_ind:=(temp-mean(temp))/sd(temp),by=.(summit)]
+year_temp_reg <- temp_y[,.(temp_ind=mean(temp_ind),
+                           temp=mean(temp)),
+                        by=.(year,region)]
+year_temp_reg[,c("t_mean","t_max","t_min"):=
+                .(round(mean(temp),1),
+                  round(max(temp),1),
+                  round(min(temp),1)),
+              by=.(region)]
+year_Te[,region:=factor(region,levels=c("DAS","SYU","NAH","HQM","SAC"))]
+
+ggplot(year_temp_reg,aes(year,temp_ind,fill=temp_ind))+
+    geom_col()+
+    facet_grid(region~.)+
+    scale_fill_gradient2(low = "#51A8DD",
+                         mid = "#FFFFFF",
+                         high = "#CC543A",
+                         midpoint = 0)+
+    scale_x_continuous(breaks=seq(1962,2022,5),
+                       limits = c(1961,2023))+
+    labs(x="Year",y="Temperature index",
+         fill="TI")+
+     geom_text(stat = 'identity',
+               hjust = 0, nudge_x = 0.05,
+               x = 1962, y = 2.5,aes( 
+             label =paste0("Avg. ",t_mean,
+                           "/nMin-Max:",t_min,"-",t_max)),
+             check_overlap = TRUE)+
+    theme_bw()+
+  ylim(c(-3.5,3.5))
+ggsave(paste0(path,"/result/plot/yearly_temp_ind_region.jpeg"),height = 7,width=9,dpi=600)
+
+```
+
+#### 4.3 EVI, SPEI and TI trend plot
+```{r}
+evi_mr[,spei_12_m:=mean(spei_12),by=.(region,date)]
+evi_mr <- evi_mr[!is.na(trend)]
+evi_mr[,trend:=as.numeric(trend)]
+evi_mr[,y_max:=max(trend),by=.(region)][
+  ,y_unit:=(max(trend)-min(trend))/8,b=.(region)]
+### merge the TI
+evi_mr <- year_temp_reg[evi_mr,on=.(year,region)]
+### merge the summit altitude
+summit_basic <- fread(paste0(path,"rawdata/Survey_data/summit_base_data.csv"))
+evi_mr <- evi_mr[summit_basic,on=.(region,summit)]
+
+### Altitude classification by region
+alt_rg <- evi_mr[,.(alt_max=max(alt),
+          alt_min=min(alt),
+          alt_med=median(alt)),
+       by=.(region)]
+alt_rg <- melt(alt_rg,id.vars = c("region"))
+evi_mr <- evi_mr[alt_rg,on=.(region,alt=value)]
+setnames(evi_mr,"variable","alt_rcla")
+evi_mr[,alt_rcla:=factor(alt_rcla,levels = c("alt_max","alt_med","alt_min"))]
+### plot
+ggplot(evi_mr[!is.na(spei_12_m)],aes(x=date))+
+  geom_line(aes(y=trend,group=summit,
+                linetype=alt_rcla))+
+  scale_linetype_manual(values=c(1,2,3),
+            labels=c("Hightest","Mediun","Lowest"))+
+  geom_tile(aes(y=y_max+y_unit,
+                fill=spei_12_m, 
+                height = y_unit,width=50))+
+  facet_grid(region~.,scales="free_y")+
+  scale_x_date(breaks="2 year",date_labels = "%Y")+
+  scale_y_continuous(labels = scales::label_number(accuracy = 0.01))+
+  scale_fill_gradient2(low = "#CAAD5F",
+                         mid = "#FFFFFF",
+                         high = "#00896C",
+                         midpoint = 0)+
+  labs(fill="SPEI 12",y="EVI trend")+
+  new_scale_fill() +
+  geom_tile(aes(y=y_max+y_unit+y_unit/2+y_unit,
+                fill=temp_ind, 
+                height = y_unit,width=50))+
+    scale_fill_gradient2(low = "#51A8DD",
+                         mid = "#FFFFFF",
+                         high = "#CC543A",
+                         midpoint = 0)+
+   labs(fill="TI",linetype="Altitude",x="Year")+
+  theme_bw()
+ggsave(paste0(path,"result/plot/EVI_trend_spei12_TI.jpeg"),height=9,width = 8,dpi=600)
+```
+
+
+# step 5. linear mixed model
+using the annual average of EVI, SPEI, and temperature as variable
+```{r}
+evi_yr <- evi_mr[,.(EVI.m=mean(EVI),
+                    EVI.max=max(EVI),
+                    EVI.min=min(EVI),
+                    spei12_m=mean(spei_12),
+                    temp=mean(temp)),
+                 by=.(year,region,summit)][year<2023]
+evi_yr <- temp_y[evi_yr,on=.(year,summit,region)]
+
+## linear mixel model
+lmm_r <- lmer(EVI.m~temp+spei12_m+(1|summit),data=evi_yr)
+sink(paste0(path,"/result/yearly_EVI_climate_lmm_result_.txt"))
+print(summary(lmm_r))
+sink()
+write.csv(summary(lmm_r)$coefficients,
+            paste0(path,"/result/yearly_EVI_climate_lmm_result.csv"))
+```

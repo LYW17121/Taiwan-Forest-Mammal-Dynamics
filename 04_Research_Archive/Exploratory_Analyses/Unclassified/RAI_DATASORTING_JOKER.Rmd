@@ -1,0 +1,38 @@
+---
+title: "data_analysis"
+output: html_notebook
+---
+# 概述
+
+整理資料排除NAN比例過高的年分
+
+```{r}
+library(data.table)
+library(tidyverse)
+```
+# 1. 資料處理
+```{r}
+rdt <- fread("G:/My Drive/2023_NTU PhD/Research/species/test_byJoker/rawdata.csv")
+colnames(rdt)
+rdt_t <- melt(rdt,id.vars=c("country","site","id","latitude","longitude","altitude"),
+              value.name = "freq",variable.name = "yymm")
+
+rdt_t[,year:=as.numeric(substr(yymm,1,4))][,month:=as.numeric(gsub("\\d{4}-","",yymm))]
+rdt_t[,year_id:=paste0(year,"-",id)]
+rdt_na_stat <- rdt_t[freq=="NaN",.N,by=.(year_id)]
+
+
+rdt_flit <- rdt_t[!(year_id %in% rdt_na_stat$year_id)]
+unique(rdt_flit$year_id)
+rdt_flit[,date:=as.Date(paste0(year,"/",month,"/",1))]
+max_freq <- rdt_flit[,.(freq=max(freq)),by=.(year_id)]
+rdt_max_f <- rdt_flit[max_freq,on=.(freq,year_id)]%>% .[freq>0]
+ggplot(rdt_max_f,aes(x=altitude,y=month))+
+  geom_point()
+```
+
+Add a new chunk by clicking the *Insert Chunk* button on the toolbar or by pressing *Ctrl+Alt+I*.
+
+When you save the notebook, an HTML file containing the code and output will be saved alongside it (click the *Preview* button or press *Ctrl+Shift+K* to preview the HTML file).
+
+The preview shows you a rendered HTML copy of the contents of the editor. Consequently, unlike *Knit*, *Preview* does not run any R code chunks. Instead, the output of the chunk when it was last run in the editor is displayed.
