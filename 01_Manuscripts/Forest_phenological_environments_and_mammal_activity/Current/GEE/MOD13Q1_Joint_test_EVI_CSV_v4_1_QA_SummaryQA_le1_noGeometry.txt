@@ -1,0 +1,221 @@
+// MOD13Q1_Joint(test)_EVI_CSV_v4_1_QA_SummaryQA_le1_noGeometry
+// Purpose: Extract Terra MOD13Q1 + Aqua MYD13Q1 EVI/NDVI for CTS camera-trap stations
+//          with QA filtering applied BEFORE buffer reduction.
+//          Export table WITHOUT geometry to keep CSV small and avoid broken .geo fields.
+// QA rule: keep pixels where SummaryQA <= 1.
+// Input asset expected: projects/cetacean17121/assets/CTS_2015_2024_GEE
+// Output unit: one row = station x MODIS image date x sensor.
+
+// ==============================
+// 1. Import camera-trap points
+// ==============================
+var assetId = "projects/cetacean17121/assets/CTS_2015_2024_GEE";
+
+var pts = ee.FeatureCollection(assetId)
+  .map(function(f) {
+    return f.set("plot_id", f.get("id"));
+  });
+
+Map.addLayer(pts, {color: "red"}, "CTS 2015-2024 points");
+Map.centerObject(pts, 7);
+
+print("Number of camera stations", pts.size());
+print("Example station", pts.limit(5));
+
+// ==============================
+// 2. Buffer setting
+// ==============================
+// MOD13Q1/MYD13Q1 is 250-m resolution.
+// Main analysis buffer is set to 500 m.
+// You can rerun with 250 or 1000 m for sensitivity analysis.
+var buffer_m = 500;
+
+var ptsBuffer = pts.map(function(f) {
+  return ee.Feature(f).buffer(buffer_m).copyProperties(f);
+});
+
+// ==============================
+// 3. Date range
+// ==============================
+// Use 2025-01-01 as exclusive end date to include all of 2024.
+var st_date = "2015-01-01";
+var ed_date = "2025-01-01";
+
+// ==============================
+// 4. Prepare MODIS collections with QA mask
+// ==============================
+function prepMODIS(ic, sensorName, collectionName) {
+  return ee.ImageCollection(ic)
+    .filterDate(st_date, ed_date)
+    .select(["EVI", "NDVI", "SummaryQA"])
+    .map(function(img) {
+      img = ee.Image(img);
+
+      // SummaryQA values:
+      // 0 = good data; 1 = marginal data; 2 = snow/ice; 3 = cloudy.
+      // Here we keep good + marginal pixels.
+      var qaRaw = img.select("SummaryQA").rename("SummaryQA_raw");
+      var goodMask = qaRaw.lte(1);
+
+      // Apply scale factor to VI bands, then mask by SummaryQA <= 1.
+      var evi = img.select("EVI")
+        .multiply(0.0001)
+        .updateMask(goodMask)
+        .rename("EVI");
+
+      var ndvi = img.select("NDVI")
+        .multiply(0.0001)
+        .updateMask(goodMask)
+        .rename("NDVI");
+
+      // Keep SummaryQA only for pixels passing the QA rule.
+      // This gives the mean QA of retained pixels after reduction.
+      var qaGood = qaRaw.updateMask(goodMask).rename("SummaryQA");
+
+      return evi.addBands(ndvi)
+        .addBands(qaGood)
+        .addBands(qaRaw)
+        .copyProperties(img, ["system:time_start"])
+        .set("sensor", sensorName)
+        .set("collection", collectionName);
+    });
+}
+
+var terra = prepMODIS("MODIS/061/MOD13Q1", "Terra", "MOD13Q1");
+var aqua  = prepMODIS("MODIS/061/MYD13Q1", "Aqua",  "MYD13Q1");
+
+// Joint 8-day-like series by merging Terra and Aqua 16-day products.
+var joint = terra.merge(aqua).sort("system:time_start");
+
+print("Terra image count", terra.size());
+print("Aqua image count", aqua.size());
+print("Joint image count", joint.size());
+
+// ==============================
+// 5. Extract values for each image
+// ==============================
+// The reducer returns both mean and count for each band.
+// EVI_count = number of pixels retained after SummaryQA <= 1.
+// SummaryQA_raw_count = number of original MODIS pixels available in the buffer.
+var reducer = ee.Reducer.mean().combine({
+  reducer2: ee.Reducer.count(),
+  sharedInputs: true
+});
+
+function extractOneImage(img) {
+  img = ee.Image(img);
+  var date = ee.Date(img.get("system:time_start"));
+
+  var reduced = img.reduceRegions({
+    collection: ptsBuffer,
+    reducer: reducer,
+    scale: 250,
+    tileScale: 4
+  });
+
+  return reduced.map(function(f) {
+    var validCount = ee.Number(f.get("EVI_count"));
+    var totalCount = ee.Number(f.get("SummaryQA_raw_count"));
+    var goodFraction = ee.Algorithms.If(
+      totalCount.gt(0),
+      validCount.divide(totalCount),
+      null
+    );
+
+    // Build a geometry-free output feature.
+    // This prevents Google Drive CSV export from adding a large .geo column.
+    return ee.Feature(null, {
+      "plot_id": f.get("plot_id"),
+      "id": f.get("id"),
+      "country": f.get("country"),
+      "site": f.get("site"),
+      "area": f.get("area"),
+      "DS_cluster": f.get("DS_cluster"),
+      "DS_cluster_regional": f.get("DS_cluster_regional"),
+      "altitude": f.get("altitude"),
+      "alt_zone": f.get("alt_zone"),
+      "tm2_x": f.get("tm2_x"),
+      "tm2_y": f.get("tm2_y"),
+      "longitude": f.get("longitude"),
+      "latitude": f.get("latitude"),
+      "source_coord": f.get("source_coord"),
+      "date": date.format("YYYY-MM-dd"),
+      "year": date.get("year"),
+      "month": date.get("month"),
+      "dayofyear": date.getRelative("day", "year").add(1),
+      "sensor": img.get("sensor"),
+      "collection": img.get("collection"),
+      "buffer_m": buffer_m,
+
+      // Clean output names for downstream R/Python analyses.
+      "EVI": f.get("EVI_mean"),
+      "NDVI": f.get("NDVI_mean"),
+      "SummaryQA": f.get("SummaryQA_mean"),
+      "SummaryQA_raw_mean": f.get("SummaryQA_raw_mean"),
+      "valid_pixel_count": validCount,
+      "total_pixel_count": totalCount,
+      "good_QA_fraction": goodFraction
+    });
+  });
+}
+
+var extracted = joint.map(extractOneImage).flatten();
+
+print("Extracted table preview", extracted.limit(10));
+print("Extracted row count", extracted.size());
+
+// Optional quick diagnostic: rows with no valid pixels after QA filtering.
+var noValidPixels = extracted.filter(ee.Filter.eq("valid_pixel_count", 0));
+print("Rows with zero valid QA pixels", noValidPixels.size());
+print("Rows with zero valid QA pixels preview", noValidPixels.limit(10));
+
+print("First extracted row", extracted.first());
+print("First extracted row property names", extracted.first().propertyNames());
+print("Rows with non-null EVI", extracted.filter(ee.Filter.notNull(["EVI"])).size());
+print("First non-null EVI row", extracted.filter(ee.Filter.notNull(["EVI"])).first());
+
+
+// ==============================
+// 6. Export long-format CSV
+// ==============================
+// Output unit: one row = station x MODIS image date x sensor.
+// Use this file for local QA, smoothing, IRG calculation, annual EVI,
+// IRG_total, IRG_peak_phase, and seasonal concentration.
+var exportCols = [
+  "plot_id",
+  "id",
+  "country",
+  "site",
+  "area",
+  "DS_cluster",
+  "DS_cluster_regional",
+  "altitude",
+  "alt_zone",
+  "tm2_x",
+  "tm2_y",
+  "longitude",
+  "latitude",
+  "source_coord",
+  "date",
+  "year",
+  "month",
+  "dayofyear",
+  "sensor",
+  "collection",
+  "buffer_m",
+  "EVI",
+  "NDVI",
+  "SummaryQA",
+  "SummaryQA_raw_mean",
+  "valid_pixel_count",
+  "total_pixel_count",
+  "good_QA_fraction"
+];
+
+Export.table.toDrive({
+  collection: extracted.select(exportCols),
+  description: "CTS_MOD13Q1_MYD13Q1_EVI_NDVI_2015_2024_500m_v4_1_QA1_noGeometry",
+  folder: "GEE",
+  fileNamePrefix: "CTS_MOD13Q1_MYD13Q1_EVI_NDVI_2015_2024_500m_v4_1_QA1_noGeometry",
+  fileFormat: "CSV"
+});
