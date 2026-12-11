@@ -1,6 +1,6 @@
 # Chapter 2 · Annual camera-trap RAI
 
-**Supervisor Review v0.1 — Pending Reproducibility Validation**
+**R workflow, version 0.1 — 30 November 2026**
 
 *Altitudinal variation in long-term camera-trap relative abundance indices of large-bodied forest mammals in subtropical Taiwan*
 
@@ -26,7 +26,7 @@ Positive operating time defines a valid Total effort month. Species effort addit
 
 The primary period is 2016–2023 with at least nine valid months. The extended comparison includes 2024 with at least six months, where the source workbook ends in July. The repeated-station comparisons count distinct eligible station-years in the primary data. Satterthwaite degrees of freedom are specified independently for the Type III interaction F-test and the emtrends slope tests. See the validation report for the source comparison and precision audit.
 
-The archive index records the two deferred v3 specifications. Current scripts implement the primary and five active sensitivity settings. Git excludes raw and derived data and generated outputs by default. The package contains no station-level records, maps, or fitted objects.
+The archive index documents the two alternative v3 specifications used for Table S4. Current scripts implement the primary and five active sensitivity settings. Git excludes raw and derived data and generated outputs by default. The package contains no station-level records, maps, or fitted objects.
 
 - [Validation_Report.md](Validation_Report.md)
 - [Data_Dictionary.csv](Data_Dictionary.csv)
