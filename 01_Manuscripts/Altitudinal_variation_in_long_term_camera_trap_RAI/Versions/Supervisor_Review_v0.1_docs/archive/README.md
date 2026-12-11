@@ -1,6 +1,6 @@
 # Archive index
 
-The v3 annual builder produced two specifications that remain cited in the November 30 submission proof and November 26 proposal. Independent revalidation is deferred at the author's direction. The active workflow does not compute or fit either specification.
+The v3 annual builder produced two specifications that remain cited in the November 30 submission proof and November 26 proposal. The original v3 annual builder and model script implement these specifications; the six-setting R workflow covers the primary, effort, coverage and repeated-station analyses. The v3 alternative models were outside the November 30 independent refit.
 
 | Specification | Evidence from the v3 annual builder |
 | --- | --- |
