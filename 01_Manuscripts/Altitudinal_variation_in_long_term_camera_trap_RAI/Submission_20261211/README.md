@@ -22,6 +22,21 @@ python random_slope_sensitivity.py DATA/v3_inputs/animal_RAI_2015_2024_annual_st
 
 The input requires species, CID (pseudonymous identifiers are sufficient), year, Zone and annual_RAI. Outputs include Wald interaction tests, model comparisons, covariance and convergence diagnostics, and zone-specific slopes with pointwise 95% confidence intervals. Do not commit restricted monitoring data or precise station locations.
 
+## Figure 2
+
+- `Figure2_green_CI_stationN_20261211.R` produces descriptive zonal mean annual RAI trajectories and percentile confidence intervals, using the primary species-effort m9 dataset (2016–2023).
+- `Fig2_new_green_20261211_figure_data.csv` is the archived aggregate plotting summary (190 species–zone–year groups, 7,265 species–station–year observations). It contains no station identifiers or coordinates.
+
+Use R with ggplot2, dplyr, readr, tibble and patchwork. In an isolated working directory containing both files, run:
+
+```sh
+Rscript Figure2_green_CI_stationN_20261211.R
+```
+
+To recompute the summary, run in a separate working directory without the archived plotting CSV and with `animal_RAI_2015_2024_annual_station_year_main5_speciesEffort_m9_v3.csv` from the Zenodo dataset's `v3_inputs/` directory. The script uses 2,500 station-level resamples with replacement within each species–zone–year, seed 20261211 and 2.5% and 97.5% percentile endpoints. The arithmetic means and interval endpoints are transformed with log1p after calculation. These are descriptive intervals, not fitted-model confidence intervals.
+
+The archived summary was recovered from the saved figure-data table. The script preserves the saved analysis and plotting implementation; the final manuscript layout and point-size adjustments may differ. The R bootstrap was not independently rerun against the archived summary during this archive update.
+
 ## Supplementary table assembly
 
 The script `build_supplementary_tables.py` assembles eight CSV tables from existing R and Python model outputs. It checks expected record counts, keys and model convergence; it is a table-assembly step rather than an independent model-fitting workflow.
