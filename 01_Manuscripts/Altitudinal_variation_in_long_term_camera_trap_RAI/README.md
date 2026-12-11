@@ -17,6 +17,7 @@ The annual data retain pseudonymous station identifiers, elevation bands and qui
 | Random-intercept and random-slope comparisons | [random_slope_sensitivity.py](Submission_20261211/random_slope_sensitivity.py) | Primary annual analytical data; Wald tests, slope estimates and diagnostics (Table S5) |
 | Supplementary table assembly | [build_supplementary_tables.py](Submission_20261211/build_supplementary_tables.py) | Archived R model outputs and Python model outputs; S1–S5 CSV tables |
 | Preparation from monthly monitoring data | [01_Prepare_Animal_Data.R](Current/01_Prepare_Animal_Data.R) | Authorized original monitoring workbooks; monthly and annual analytical tables |
+| Figure 2: descriptive annual trajectories and bootstrap intervals | [Figure2_green_CI_stationN_20261211.R](Submission_20261211/Figure2_green_CI_stationN_20261211.R) | Primary annual m9 data or [archived figure summary](Submission_20261211/Fig2_new_green_20261211_figure_data.csv); 2,500 station resamples per species–zone–year, percentile intervals and plots |
 | Study-area map | [03_Study_Area_Map.R](Current/03_Study_Area_Map.R) | Authorized full station inventory, verified coordinate system and study boundary |
 
 ### Starting with the annual analytical dataset
@@ -32,6 +33,8 @@ The annual data retain pseudonymous station identifiers, elevation bands and qui
 3. For random-slope models, use the primary m9 CSV in the dataset's `v3_inputs/` folder. See the [Python workflow and dependencies](Submission_20261211/README.md).
 4. For the two alternative specifications in Table S4, use the archived v3 model script with the three supplied `v3_inputs/` CSV files. Configure its local input/output paths and remove the unused conversions of `alt`, `X` and `Y` in `read_annual()` when working with the de-identified files (and adjust the comma after the last retained argument). Those three fields are not predictors in the models. This public-input adaptation has not been independently run.
 
+5. For Figure 2, run the R figure script from a working directory containing the archived figure summary. To recalculate the intervals, omit that summary and place the primary m9 annual CSV in the working directory. See the [Figure 2 instructions](Submission_20261211/README.md#figure-2).
+
 Run scripts in an isolated working copy and review output paths before execution.
 
 ## Software and verification
@@ -40,7 +43,7 @@ The primary workflow uses R, lme4, lmerTest and emmeans. The Python workflow use
 
 The primary and five R sensitivity settings were numerically checked against the archived reference results. The Python mixed-model comparisons were also checked against their reference results. See the [R validation report](Versions/Supervisor_Review_v0.1_docs/Validation_Report.md) and the [Python verification notes](Submission_20261211/README.md) for details.
 
-The annual analytical data support model fitting and descriptive summaries. Raw-to-annual preparation, reconstruction of the original 315-station quintile definitions and mapping require authorized source inputs. The current R plotting workflow produces zonal means, coverage and slope plots; it does not implement the 2,500-resample bootstrap intervals in the manuscript's Figure 2. Supplementary table assembly uses archived upstream model outputs as specified in its documentation.
+The annual analytical data support model fitting and descriptive summaries. Raw-to-annual preparation, reconstruction of the original 315-station quintile definitions and mapping require authorized source inputs. The separate Figure 2 workflow includes the 2,500-resample station bootstrap and the archived 190-row plotting summary. The archived summary is the starting point for recreating the plotted values; independently recalculated percentile endpoints can differ slightly with the random-number generator. Supplementary table assembly uses archived upstream model outputs as specified in its documentation.
 
 ## Source organization
 
