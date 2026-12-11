@@ -1,11 +1,11 @@
 # Chapter 2 reproducibility validation
 
-**Supervisor Review v0.1 — Pending Reproducibility Validation**  
+**Version 0.1 — numerical validation report**  
 **Validation date** 2026-11-30, Asia/Taipei
 
 ## Source decisions
 
-- The November 30 Scientific Reports submission proof, *Altitudinal_variation_SR_final_proofread_20261130.docx*, defines the figures and formal specification. Its six active settings agree with Chapter 2 of the November 26 English qualification proposal. The primary window is 2016–2023 in both texts. Each includes a distinct six-month extension to 2024 and the two repeated-station comparisons. Both texts still describe the two legacy v3 checks. At the author's direction, the current scripts omit these from independent reruns. The November 21 *Altitudinal_variation_SR_final_Supplementary_Tables_20261121.docx* supplies the six active settings for Tables S1–S3.
+- The November 30 Scientific Reports submission proof, *Altitudinal_variation_SR_final_proofread_20261130.docx*, defines the figures and formal specification. Its six active settings agree with Chapter 2 of the November 26 English qualification proposal. The primary window is 2016–2023 in both texts. Each includes a distinct six-month extension to 2024 and the two repeated-station comparisons. Both texts still describe the two legacy v3 checks. The two alternative v3 specifications are implemented in the original v3 scripts and were outside the independent reruns documented in this report. The November 21 *Altitudinal_variation_SR_final_Supplementary_Tables_20261121.docx* supplies the six active settings for Tables S1–S3.
 - The submission proof numbers the network, descriptive trajectories, coverage, and slope plots as Figs. 1–4, respectively. The qualification proposal uses Figs. 2.1–2.4. The current code follows the submission sequence. The robustness comparison plot accompanies the supplement.
 - `01_Prepare_Animal_Data.R` refactors `build_animal_monthly_long_from_raw_xlsx.R` and `build_annual_RAI_station_year_v3.R` using both recovered October 20 workbooks and `CTS_ALL_LOCATIONS.csv`. The original monthly/annual scripts were examined. The archived `station_year_*` files with `annual_sum` and `annual_mean` use a separate earlier OI summary.
 - **Reconstructed** applies to the statistical and plotting code in `02_Annual_RAI_Analysis.R` and the map workflow in `03_Study_Area_Map.R`. A current Chapter 2 Python implementation and final original model/plot scripts were not recovered. Model and diagnostic logic was verified numerically against recovered CSV output. Script-to-script Python parity and identification of the upstream hour-rounding step remain open.
