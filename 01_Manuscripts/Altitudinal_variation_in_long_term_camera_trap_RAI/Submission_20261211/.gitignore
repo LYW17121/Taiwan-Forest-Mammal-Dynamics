@@ -1,0 +1,11 @@
+*.csv
+*.xlsx
+*.rds
+*.RData
+*.zip
+*.parquet
+*.pkl
+__pycache__/
+.venv/
+random_slope_outputs/
+supplementary_tables/
