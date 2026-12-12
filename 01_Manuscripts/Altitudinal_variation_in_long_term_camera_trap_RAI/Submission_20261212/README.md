@@ -1,5 +1,5 @@
 # Scientific Reports — R-validated submission workflow (12 December 2026)
-This folder is the **v5 candidate** for author review; it does not imply the manuscript has been submitted or that the GitHub branch is an approved release.
+This folder contains the **current v5 validated R workflows on the default `main` branch**. The manuscript's publication/submission status is separate from code validation; this is not a journal release or a claim that the manuscript has already been submitted.
 
 ## Validated analysis
 - `SR_validate_all_in_one_20261212.R`: comparison of five species × two random-effects structures with ML, R lme4/lmerTest Satterthwaite Type III tests and emmeans slopes. Also recomputes Figure 2 from annual station-year data, with 2,500 station resamples per species–zone–year.
@@ -21,6 +21,6 @@ These are two **different sensitivity analyses**: the random-slope test allows s
 Download/extract the de-identified annual dataset at https://doi.org/10.5281/zenodo.25083014 and set `input_override` at the top of each R script to the path of `animal_RAI_2015_2024_annual_station_year_main5_speciesEffort_m9_v3.csv`. Both scripts retain the author's original Windows Google Drive path as a default, but the absolute path is not portable.
 Packages include readr, dplyr, tibble, lme4, lmerTest, emmeans, ggplot2 and patchwork. Refer to the original full workflow in `../Current/` and `../Versions/` for the primary model and historical sensitivity analyses.
 
-The 2026-12-11 Python statsmodels script remains as historical cross-validation. The v5 manuscript and S5 tables use **R Type III F-tests**, rather than the earlier Python Wald chi-square tests.
+The 2026-12-11 Python statsmodels scripts remain in the preceding historical folder for provenance only. The v5 manuscript and S5 tables use **R Type III F-tests**, rather than the earlier Python Wald chi-square tests; S6 uses the five-species 1,000-replicate R bootstrap.
 
-Do not upload original camera-trap workbooks, station ID/coordinate files, restricted analytical exports or fitted-model RDS objects to a public repository. All code and results require author review before a journal release.
+Do not upload original camera-trap workbooks, station ID/coordinate files, restricted analytical exports or fitted-model RDS objects to a public repository. The scripts and aggregate results here were verified against the author's R outputs; any journal release remains subject to author approval.
