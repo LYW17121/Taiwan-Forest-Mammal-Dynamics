@@ -1,0 +1,6 @@
+species,requested,successful,singular_count,warning_count,completed
+Sambar,1000,1000,0,0,TRUE
+Muntjac,1000,1000,0,0,TRUE
+Serow,1000,1000,0,0,TRUE
+Macaque,1000,1000,0,0,TRUE
+WildBoar,1000,1000,0,0,TRUE
