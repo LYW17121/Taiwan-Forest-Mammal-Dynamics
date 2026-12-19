@@ -46,3 +46,7 @@ results/
 *.key
 credentials.json
 secrets.json
+
+# Camera-trap analysis runs and restricted diagnostics
+Ch2_R_Audit/
+03_QC_internal/
